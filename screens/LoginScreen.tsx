@@ -48,14 +48,22 @@ export default function LoginScreen({ navigation }: any) {
     }
 
     setCargando(true);
+
     try {
       await auth.login(email, password);
+    } catch (e: any) {
+      setError(`Correo o contraseña incorrectos (${e?.message || 'sin conexión con el servidor'})`);
+      setCargando(false);
+      return;
+    }
+
+    try {
       const perfil = await auth.perfil();
       await SecureStore.setItemAsync(CLAVE_CORREO_RECORDADO, email);
       setError('');
       irAHome(perfil);
-    } catch {
-      setError('Correo o contraseña incorrectos');
+    } catch (e: any) {
+      setError(`Se inició sesión pero no se pudo cargar el perfil: ${e?.message || 'error desconocido'}`);
     } finally {
       setCargando(false);
     }
